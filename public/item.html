@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shared item · Temporary File Share</title>
+  <!-- Same-origin stylesheet only; no inline styles so the page works under CSP default-src 'self'. -->
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="page viewer">
+    <a class="back-link" href="/">&larr; All shared items</a>
+
+    <!-- Display_Name, Item_Size, and Time_Remaining are filled in by /viewer.js with textContent. (6.1, 10.10) -->
+    <header class="page-header">
+      <h1 id="item-name" class="page-title viewer-name">Loading…</h1>
+      <p id="item-meta" class="page-subtitle viewer-meta" hidden>
+        <span>Size: <span id="item-size" class="viewer-meta__value"></span></span>
+        <span>Time remaining: <span id="item-remaining" class="viewer-meta__value"></span></span>
+      </p>
+    </header>
+
+    <!-- Holds the Download action and the content. When the countdown reaches zero,
+         both are replaced by one "This item has expired." message. (6.11) -->
+    <section id="viewer-body" class="viewer-body" aria-label="Item content">
+      <div id="item-actions" class="viewer-actions" hidden>
+        <a id="download-link" class="action-link action-link--primary">Download</a>
+      </div>
+      <div id="item-content" class="viewer-content">
+        <p class="status-message">Loading…</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Same-origin scripts only, in this order: shared formatting, then Viewer logic. -->
+  <script src="/js/format.js"></script>
+  <script src="/viewer.js"></script>
+</body>
+</html>
