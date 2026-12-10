@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f1216">
   <title>Shared item · Temporary File Share</title>
   <!-- Same-origin stylesheet only; no inline styles so the page works under CSP default-src 'self'. -->
   <link rel="stylesheet" href="/styles.css">
@@ -25,6 +26,7 @@
     <section id="viewer-body" class="viewer-body" aria-label="Item content">
       <div id="item-actions" class="viewer-actions" hidden>
         <a id="download-link" class="action-link action-link--primary">Download</a>
+        <button id="delete-button" type="button" class="action-link action-link--danger">Delete</button>
       </div>
       <div id="item-content" class="viewer-content">
         <p class="status-message">Loading…</p>

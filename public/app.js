@@ -59,6 +59,28 @@
     return a;
   }
 
+  // Asks for confirmation, deletes the Item on the server, then reloads the list
+  // so the freed storage is reflected right away.
+  function makeDeleteButton(item) {
+    const button = makeEl('button', 'action-link action-link--danger', 'Delete');
+    button.type = 'button';
+    button.addEventListener('click', async function () {
+      if (!window.confirm('Delete "' + item.displayName + '" for everyone? This cannot be undone.')) return;
+      button.disabled = true;
+      try {
+        const res = await fetch('/api/items/' + encodeURIComponent(String(item.id)), { method: 'DELETE' });
+        // 404 means it is already gone (expired or deleted elsewhere); refresh either way.
+        if (!res.ok && res.status !== 404) throw new Error('HTTP ' + res.status);
+      } catch (err) {
+        button.disabled = false;
+        window.alert('Could not delete the item. Please try again.');
+        return;
+      }
+      loadItems();
+    });
+    return button;
+  }
+
   function emptyMessageEl() {
     return makeEl('li', 'item-list__empty', EMPTY_MESSAGE);
   }
@@ -88,6 +110,7 @@
       actions.appendChild(makeEl('span', 'preview-unavailable', PREVIEW_UNAVAILABLE)); // 5.6
     }
     actions.appendChild(makeLink('/api/items/' + id + '/download', 'Download')); // 5.7
+    actions.appendChild(makeDeleteButton(item));
 
     li.appendChild(main);
     li.appendChild(actions);

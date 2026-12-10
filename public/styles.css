@@ -5,23 +5,27 @@
  */
 
 :root {
-  --bg: #f5f6f8;
-  --surface: #ffffff;
-  --text: #1f2328;
-  --muted: #5b636e;
-  --border: #d8dde3;
-  --accent: #2357d6;
-  --accent-hover: #1a45b0;
-  --accent-soft: #eef3fe;
-  --notice-bg: #fff8e5;
-  --notice-border: #edd28a;
-  --notice-text: #5c4300;
-  --error-bg: #fdecec;
-  --error-border: #f1b7b4;
-  --error-text: #9b211d;
-  --success-bg: #e8f6ee;
-  --success-border: #a9dbbd;
-  --success-text: #1b6439;
+  color-scheme: dark; /* dark scrollbars, form controls, and built-in media/PDF chrome */
+  --bg: #0f1216;
+  --surface: #181c22;
+  --text: #e6e9ee;
+  --muted: #9aa3ae;
+  --border: #2d343d;
+  --accent: #4a7df0;
+  --accent-hover: #6c95f5;
+  --accent-soft: #1d2a45;
+  --notice-bg: #2a2310;
+  --notice-border: #5c4a15;
+  --notice-text: #f0d98a;
+  --error-bg: #301616;
+  --error-border: #6b2a28;
+  --error-text: #ff9b96;
+  --success-bg: #12281b;
+  --success-border: #25583a;
+  --success-text: #7fdca2;
+  --danger: #ff8a82;
+  --danger-hover: #ffb0aa;
+  --danger-soft: #301616;
   --radius: 8px;
   --radius-small: 6px;
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -364,6 +368,28 @@ a:hover {
   color: #ffffff;
 }
 
+/* Delete is a <button>, so give it the same look as the links. */
+button.action-link {
+  font-family: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+button.action-link:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.action-link--danger {
+  color: var(--danger);
+}
+
+.action-link--danger:hover {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger-hover);
+}
+
 /* ---------- Shared content (reused by the Viewer) ---------- */
 
 .mono {
@@ -456,6 +482,9 @@ video {
 }
 
 .viewer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   margin-bottom: 1rem;
 }
 

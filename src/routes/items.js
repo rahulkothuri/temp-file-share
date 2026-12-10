@@ -68,14 +68,21 @@ function decodeFilenameEscapes(name) {
  * @param {import('stream').Writable|null} parser  busboy instance, if created
  * @param {number} cap  maximum bytes to discard before destroying the request
  */
-function drainRequest(req, parser, cap) {
+function drainRequest(req, parser, cap, onDrained) {
   if (parser) req.unpipe(parser);
-  if (req.readableEnded || req.destroyed) return;
+  if (req.readableEnded || req.destroyed) {
+    onDrained();
+    return;
+  }
   let discarded = 0;
   req.on('data', (chunk) => {
     discarded += chunk.length;
     if (discarded > cap) req.destroy();
   });
+  // Reply only after the whole body has been read. A reverse proxy such as
+  // Render's drops a response that arrives while the client is still sending,
+  // and the browser then reports a network error instead of our message. (4.5)
+  req.on('end', onDrained);
   req.resume();
 }
 
@@ -129,8 +136,7 @@ function handleUpload(req, res, { config, store }) {
     state.done = true;
     releaseToken();
     dropBuffers();
-    drainRequest(req, state.parser, cap);
-    sendError(res, status, message);
+    drainRequest(req, state.parser, cap, () => sendError(res, status, message));
   }
 
   // The client went away before an answer was sent: give the reservation back.
@@ -305,6 +311,20 @@ function createItemsRouter({ config, store }) {
       return;
     }
     res.status(200).json(toPublicMetadata(item, store.now()));
+  });
+
+  // Manual delete: removes the Item now and frees its bytes. There is no access
+  // protection in this app, so anyone who can see an Item can delete it.
+  // Unknown, expired, and malformed ids give the same 404 as the reads.
+  router.delete('/api/items/:id', (req, res) => {
+    const { id } = req.params;
+    const item = ITEM_ID_PATTERN.test(id) ? store.getActive(id) : null;
+    if (!item) {
+      sendError(res, 404, MESSAGES.notFound);
+      return;
+    }
+    store.remove(id);
+    res.status(204).end();
   });
 
   return router;

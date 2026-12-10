@@ -18,6 +18,8 @@
     noPreview: 'Preview is not available for this file type.',
     cannotPreview: 'This browser cannot preview this file.',
     expired: 'This item has expired.',
+    deleted: 'This item was deleted.',
+    deleteFailed: 'Could not delete the item. Please try again.',
   };
 
   const els = {
@@ -28,6 +30,7 @@
     body: document.getElementById('viewer-body'),
     actions: document.getElementById('item-actions'),
     download: document.getElementById('download-link'),
+    del: document.getElementById('delete-button'),
     content: document.getElementById('item-content'),
   };
 
@@ -82,6 +85,29 @@
     }
     els.remaining.textContent = Format.formatTimeRemaining(0);
     els.body.replaceChildren(statusMessage(MESSAGES.expired));
+  }
+
+  // Manual delete from the Viewer: confirm, delete, then replace the page body.
+  function setupDelete(id) {
+    els.del.addEventListener('click', async function () {
+      if (!window.confirm('Delete this item for everyone? This cannot be undone.')) return;
+      els.del.disabled = true;
+      try {
+        const res = await fetch(apiUrl(id), { method: 'DELETE' });
+        if (!res.ok && res.status !== 404) throw new Error('HTTP ' + res.status);
+      } catch (err) {
+        els.del.disabled = false;
+        window.alert(MESSAGES.deleteFailed);
+        return;
+      }
+      state.expired = true;
+      if (state.timer !== null) {
+        clearInterval(state.timer);
+        state.timer = null;
+      }
+      els.meta.hidden = true;
+      els.body.replaceChildren(statusMessage(MESSAGES.deleted));
+    });
   }
 
   function tick() {
@@ -180,6 +206,7 @@
     document.title = name + ' · Temporary File Share';
     els.size.textContent = item.sizeHuman || Format.formatSize(item.size);
     els.download.href = apiUrl(id, '/download');
+    setupDelete(id);
     els.meta.hidden = false;
     els.actions.hidden = false;
     startCountdown(item.remainingMs);
